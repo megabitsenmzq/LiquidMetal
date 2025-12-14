@@ -8,6 +8,7 @@
 import Foundation
 
 // Composite two textures, the second texture is overlayed on the first texture.
+@RenderActor
 public class CompositeIgnoreAlpha: MetalShader {
     public var overlayPosition: RawPosition = RawPosition(0, 0) {
         didSet { uniformSettings.set(value: overlayPosition, for: "overlayPosition") }

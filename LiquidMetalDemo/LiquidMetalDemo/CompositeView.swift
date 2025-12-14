@@ -6,7 +6,7 @@
 //
 
 import LiquidMetal
-import SwiftUI
+@preconcurrency import SwiftUI
 
 struct CompositeView: View {
     @State private var texture: MTLTexture?
@@ -159,19 +159,19 @@ struct CompositeView: View {
     func renderImage() {
         let image1 = UIImage(resource: .test1).cgImage!
         let image2 = UIImage(resource: .test2).cgImage!
-        do {
+        Task { @RenderActor in
             let texture1 = try TextureFactory.createTexture(from: image1)
             let texture2 = try TextureFactory.createTexture(from: image2)
             let composite = CompositeIgnoreAlpha()
-            composite.overlayScale = scale
-            composite.overlayPosition = RawPosition(positionX, positionY)
-            composite.cropPosition = RawPosition(cropX, cropY)
-            composite.cropSize = RawSize(width: cropWidth, height: cropHeight)
-            let result = try MetalRendering.renderResult(
+            composite.overlayScale = await scale
+            composite.overlayPosition = await RawPosition(positionX, positionY)
+            composite.cropPosition = await RawPosition(cropX, cropY)
+            composite.cropSize = await RawSize(width: cropWidth, height: cropHeight)
+            let newTexture = try await MetalRendering.renderResult(
                 from: [texture1, texture2], use: composite)
-            texture = result
-        } catch {
-            print(error)
+            await MainActor.run {
+                self.texture = newTexture
+            }
         }
     }
 }

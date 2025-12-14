@@ -6,7 +6,7 @@
 //
 
 import LiquidMetal
-import SwiftUI
+@preconcurrency import SwiftUI
 
 struct RotationView: View {
     @State private var texture: MTLTexture?
@@ -70,12 +70,10 @@ struct RotationView: View {
     
     func renderImage() {
         let image1 = UIImage(resource: .test1).cgImage!
-        do {
+        Task {
             let texture1 = try TextureFactory.createTexture(from: image1)
-            let result = try MetalRendering.renderResult(from: [texture1], use: Passthrough(), toOrientation: orientation)
-            texture = result
-        } catch {
-            print(error)
+            let result = try await MetalRendering.renderResult(from: [texture1], use: Passthrough(), toOrientation: orientation)
+            self.texture = result
         }
     }
 }

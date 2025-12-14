@@ -17,9 +17,6 @@ struct ContentView: View {
                 NavigationLink("Composite Demo") {
                     CompositeView()
                 }
-                NavigationLink("Camera Demo") {
-                    CameraView()
-                }
             }
             .navigationTitle("LiquidMetal Demos")
         }

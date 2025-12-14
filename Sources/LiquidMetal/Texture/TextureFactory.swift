@@ -9,7 +9,6 @@ import MetalKit
 import CoreGraphics
 
 public struct TextureFactory {
-    static var videoTextureCache: CVMetalTextureCache?
     public static func createTexture(width: Int, height: Int, fillColor: RawColor? = nil) throws -> MTLTexture {
         let textureDescriptor = MTLTextureDescriptor.texture2DDescriptor(
             pixelFormat: .bgra8Unorm,

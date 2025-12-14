@@ -1,6 +1,7 @@
 import Foundation
 import Metal
 
+@RenderActor
 public class MetalShader {
     public let requiredInputs: UInt
     
@@ -17,6 +18,7 @@ public class MetalShader {
     static var cachedRenderPipelineState = [String:MTLRenderPipelineState]()
     static var cachedLookupTable = [String:[String : (Int, MTLStructMember)]]()
     static var cachedBufferSize = [String:Int]()
+    
     let renderPipelineState: MTLRenderPipelineState // Compiled pipeline state of the shader.
     var useNormalizedTextureCoordinates = true
     // Optional alternate rendering function using Metal Performance Shaders.

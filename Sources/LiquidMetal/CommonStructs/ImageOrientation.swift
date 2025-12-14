@@ -1,6 +1,6 @@
 import Foundation
 
-public enum ImageOrientation: Int, CaseIterable {
+public enum ImageOrientation: Int, CaseIterable, Sendable {
     // Basic rotation states (lower 2 bits: 0-3).
     case portrait = 0
     case landscapeRight = 1

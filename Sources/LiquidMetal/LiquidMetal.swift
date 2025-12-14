@@ -1,7 +1,18 @@
+//
+//  LiquidMetal.swift
+//  LiquidMetal
+//
+//  Created by Jinyu Meng on 2025/08/22.
+//
+
 import Foundation
 
 @globalActor public actor PixelBufferActor: GlobalActor {
     public static let shared = PixelBufferActor()
+}
+
+@globalActor public actor RenderActor: GlobalActor {
+    public static let shared = RenderActor()
 }
 
 public enum RenderingError: LocalizedError {

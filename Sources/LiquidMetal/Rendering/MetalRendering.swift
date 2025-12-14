@@ -8,8 +8,9 @@
 import Foundation
 import MetalKit
 
+@RenderActor
 public struct MetalRendering {
-    public static func fill(emptyTexture texture: MTLTexture, with color: RawColor) throws {
+    public nonisolated static func fill(emptyTexture texture: MTLTexture, with color: RawColor) throws {
         let commandBuffer = try MetalRenderingDevice.shared.makeCommandBuffer()
         let renderPass = MTLRenderPassDescriptor()
         renderPass.colorAttachments[0].texture = texture
@@ -37,7 +38,7 @@ public struct MetalRendering {
         fromOrientation: ImageOrientation = .portrait,
         toOrientation: ImageOrientation = .portrait,
         flip: ImageFlip = .none
-    ) throws -> MTLTexture {
+    ) async throws -> MTLTexture {
         guard inputTextures.count >= shader.requiredInputs else {
             throw RenderingError.textureCountMismatch
         }
@@ -63,7 +64,7 @@ public struct MetalRendering {
             
             if toOrientation.transformationNeeded(to: fromOrientation) != .noRotation, flip != .none {
                 // Call self recursively with the Passthrough shader.
-                let rotationOutputTexture = try renderResult(from: [inputTextures[0]], use: Passthrough())
+                let rotationOutputTexture = try await renderResult(from: [inputTextures[0]], use: Passthrough())
                 rotatedInputTextures[0] = rotationOutputTexture
             }
             
@@ -71,7 +72,7 @@ public struct MetalRendering {
             alternateRenderingFunction(commandBuffer, rotatedInputTextures, outputTexture)
             commandBuffer.commit()
         } else {
-            try renderQuad(
+            try await renderQuad(
                 pipelineState: shader.renderPipelineState,
                 uniformSettings: shader.uniformSettings,
                 useNormalizedTextureCoordinates: shader.useNormalizedTextureCoordinates,
@@ -90,9 +91,9 @@ public struct MetalRendering {
     static let standardImageVertices: [Float] = [-1.0, 1.0, 1.0, 1.0, -1.0, -1.0, 1.0, -1.0]
     // 2 Faces with 4 Vertices.                    ↑    ↑    ↑    ↑     ↑     ↑    ↑     ↑
     //                                           v0.x v0.y v1.x v1.y  v2.x  v2.y v3.x  v3.y
-    static var cachedStandardVertexBuffer: MTLBuffer?
+    nonisolated(unsafe) static var cachedStandardVertexBuffer: MTLBuffer?
     
-    static var cachedSamplerState: MTLSamplerState?
+    nonisolated(unsafe) static var cachedSamplerState: MTLSamplerState?
     
     static func createMySamplerState() -> MTLSamplerState? {
         let samplerDescriptor = MTLSamplerDescriptor()
@@ -115,7 +116,7 @@ public struct MetalRendering {
         outputTexture: MTLTexture,
         outputOrientation: ImageOrientation = .portrait,
         presentToDrawable: CAMetalDrawable? = nil // For use in MTKView.
-    ) throws {
+    ) async throws {
         let commandBuffer = try MetalRenderingDevice.shared.makeCommandBuffer()
 
         // Set render pass to modify output texture.
@@ -172,10 +173,11 @@ public struct MetalRendering {
         uniformSettings?.applyShaderSettings(to: renderEncoder)
         renderEncoder.drawPrimitives(type: MTLPrimitiveType.triangleStrip, vertexStart: 0, vertexCount: 4)
         renderEncoder.endEncoding()
+//        commandBuffer.completed()
         if let presentToDrawable {
             commandBuffer.present(presentToDrawable)
         }
         commandBuffer.commit()
-        commandBuffer.waitUntilCompleted()
+        await commandBuffer.completed()
     }
 }

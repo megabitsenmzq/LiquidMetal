@@ -13,8 +13,8 @@ extension MTLTexture {
         CGSize(width: width, height: height)
     }
     
-    public func cgImage() throws -> CGImage {
-        let outputTexture = try MetalRendering.renderResult(from: [self], use: ColorSwizzle())
+    public func cgImage() async throws -> CGImage {
+        let outputTexture = try await MetalRendering.renderResult(from: [self], use: ColorSwizzle())
 
         let imageByteSize = height * width * 4
         let outputBytes = UnsafeMutablePointer<UInt8>.allocate(capacity: imageByteSize)
